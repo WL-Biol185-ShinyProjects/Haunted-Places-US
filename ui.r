@@ -472,7 +472,7 @@ ui <- dashboardPage(
             
             h3("Mackenzie Moore"),
             p("Washington and Lee Class of 2027"),
-            p("Accounting major | Data Science minor")
+            p("Accounting Major | Data Science Minor")
           ),
           
           # Team Member 2
@@ -494,7 +494,7 @@ ui <- dashboardPage(
             
             h3("Raleigh Craft"),
             p("Washington and Lee Class of 2027"),
-            p("Business Administration major | Data Science minor")
+            p("Business Administration Major | Data Science Minor")
           ),
           
           # Team Member 3
@@ -516,7 +516,7 @@ ui <- dashboardPage(
             
             h3("Kelcie Comisac"),
             p("Washington and Lee Class of 2027"),
-            p("Economics major | Data Science, Art History minors")
+            p("Economics Major | Data Science, Art History Minors")
           )
           
         )

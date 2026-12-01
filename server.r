@@ -196,7 +196,7 @@ function(input, output, session){
     if(input$map_type == "markers") {
       leaflet(data = haunted_places) %>% 
         setView(lng = -96, lat = 37.8, zoom = 4) %>%
-        addProviderTiles(providers$CartoDB.DarkMatter) %>% 
+        addProviderTiles(providers$OpenStreetMap.Mapnik) %>% 
         addMarkers(popup = ~paste0("Location: ", location, "<br/>", "<br/>", "Description:", "<br/>", description), clusterOptions = markerClusterOptions())
     }
     
@@ -205,7 +205,7 @@ function(input, output, session){
       #heat map
       
       leaflet(data = haunted_places) %>% 
-        addProviderTiles(providers$CartoDB.DarkMatter) %>% 
+        addProviderTiles(providers$OpenStreetMap.Mapnik) %>% 
         setView(lng = -96, lat = 37.8, zoom = 4) %>%
         addHeatmap(
           data = haunted_places %>%
@@ -376,7 +376,7 @@ function(input, output, session){
     
     leaflet(map_data) %>%
       setView(-96, 37.8, 4) %>%
-      addProviderTiles(providers$CartoDB.DarkMatter) %>%
+      addProviderTiles(providers$OpenStreetMap.Mapnik) %>%
       addPolygons(
         fillColor = ~pal(n_rows),
         weight = 2,
