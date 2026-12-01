@@ -182,12 +182,16 @@ function(input, output, session){
       ) + geom_bar() + 
         theme_haunted() +
         theme(
-          panel.background = element_blank()
-        )}
-  })
+          panel.background = element_blank(),
+          axis.text.x = element_text(
+            angle = 45,
+            hjust = 1,
+          ))
+    }
+    })
+    
   
-  
-  
+
   
   #leaflet map
   #marker map
@@ -208,7 +212,7 @@ function(input, output, session){
         addProviderTiles(providers$OpenStreetMap.Mapnik) %>% 
         setView(lng = -96, lat = 37.8, zoom = 4) %>%
         addHeatmap(
-          data = haunted_places %>%
+          data = haunted_places %>% 
             filter(!is.na(longitude), !is.na(latitude)),
           lng = ~longitude,
           lat = ~latitude,
