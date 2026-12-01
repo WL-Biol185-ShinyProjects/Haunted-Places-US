@@ -240,6 +240,7 @@ function(input, output, session){
   })
   
   
+  
   # Generate city-specific haunted history
   output$finder_results <- renderUI({
     
@@ -277,7 +278,8 @@ function(input, output, session){
             value = n_places,
             subtitle = "Documented Haunted Places",
             icon = icon("home"),
-            color = "purple"
+            color = "purple",
+            width = 12
           )
         ),
         column(
@@ -286,7 +288,8 @@ function(input, output, session){
             value = length(unique(d$location)),
             subtitle = "Unique Locations",
             icon = icon("map-marker"),
-            color = "black"
+            color = "black",
+            width = 12
           )
         )
       ),
@@ -302,26 +305,39 @@ function(input, output, session){
         
         tags$div(
           style = paste(
-            "background-color: white;",
-            "padding: 15px;",
+            "background-color: #ffffff;",
+            "color: #30263b;",
+            "padding: 20px;",
             "margin-bottom: 15px;",
-            "border-left: 4px solid #398DB8;",
+            "border-left: 5px solid #398DB8;",
             "border-radius: 5px;"
           ),
           
-          h4(d$location[i]),
+          h4(
+            d$location[i],
+            style = "color: #30263b; font-weight: bold;"
+          ),
           
           if (!is.na(d$year[i])) {
             tags$p(
-              tags$em(paste("Year:", d$year[i]))
+              tags$em(paste("Year:", d$year[i])),
+              style = "color: #786a7a;"
             )
           },
           
-          tags$p(d$description[i])
+          tags$p(
+            d$description[i],
+            style = paste(
+              "color: #38313d;",
+              "font-size: 16px;",
+              "line-height: 1.7;"
+            )
+          )
         )
       })
     )
   })
+  
   
   
   # Division dropdown selection and bar click feature with corresponding text
