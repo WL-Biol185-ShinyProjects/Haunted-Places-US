@@ -1,4 +1,3 @@
-#Render plot code that draws the plot
 library(shiny)
 library(ggplot2)
 library(tidyverse)
@@ -18,6 +17,19 @@ by_century <- haunted_places %>%
   filter(!is.na(year), year >= 1700) %>%
   mutate(century = paste0(floor(year/100) * 100, "s"))
 
+theme_haunted <- function() {
+  theme_minimal(base_size = 15) +
+    theme(
+      plot.background  = element_rect(fill = "#16141f", color = NA),
+      panel.background = element_rect(fill = "#16141f", color = NA),
+      panel.grid.major = element_line(color = "#2e2840"),
+      panel.grid.minor = element_blank(),
+      text       = element_text(color = "#e8e2d6"),
+      axis.text  = element_text(color = "#a79fb5"),
+      plot.title = element_text(face = "bold", color = "#e0b65a")
+    )
+}
+
 
 # Bar chart of Haunted Places by Entity Type
 function(input, output, session){
@@ -36,6 +48,7 @@ function(input, output, session){
         x = "Entity Type (If Specified)",
         y = "Number of Places"
       ) +
+      theme_haunted() +
       theme(
         axis.text.x = element_text(
           angle = 45,
@@ -115,7 +128,7 @@ function(input, output, session){
       
       paste(
         "Showing all Census divisions. Hover over the bars to see the phenomenon type and division."
-        )
+      )
       
     } else {
       
@@ -130,7 +143,7 @@ function(input, output, session){
     
   })
   
-#Pie chart of setting vs state
+  #Pie chart of setting vs state
   
   output$pie <- renderPlotly({
     
@@ -153,7 +166,8 @@ function(input, output, session){
         "<br>Percentage: %{percent}",
         "<extra></extra>"
       )
-    )
+    ) %>%
+      layout(paper_bgcolor = "#16141f", font = list(color = "#e8e2d6"))
   })
   
   
@@ -161,50 +175,51 @@ function(input, output, session){
     if(input$century == "All Centuries"){
       ggplot(
         by_century %>% filter(input$century == "All Centuries" | century == input$century), 
-        aes(century)) + geom_bar() + theme(panel.background = element_blank())
-   } else{
+        aes(century)) + geom_bar() + theme_haunted() + theme(panel.background = element_blank())
+    } else{
       ggplot(by_century %>% filter(century == input$century), 
              aes(fct_infreq(setting))
       ) + geom_bar() + 
-       theme(
-         panel.background = element_blank()
-       )}
+        theme_haunted() +
+        theme(
+          panel.background = element_blank()
+        )}
   })
   
-
-
-
-#leaflet map
+  
+  
+  
+  #leaflet map
   #marker map
   output$hauntingMap <- renderLeaflet({
-  
+    
     if(input$map_type == "markers") {
-  leaflet(data = haunted_places) %>% 
-      setView(lng = -96, lat = 37.8, zoom = 4) %>%
-      addTiles() %>% 
-      addMarkers(popup = ~paste0("Location: ", location, "<br/>", "<br/>", "Description:", "<br/>", description), clusterOptions = markerClusterOptions())
+      leaflet(data = haunted_places) %>% 
+        setView(lng = -96, lat = 37.8, zoom = 4) %>%
+        addProviderTiles(providers$CartoDB.DarkMatter) %>% 
+        addMarkers(popup = ~paste0("Location: ", location, "<br/>", "<br/>", "Description:", "<br/>", description), clusterOptions = markerClusterOptions())
     }
     
     else {
-
-  #heat map
-    
-    leaflet(data = haunted_places) %>% 
-      addTiles() %>% 
-      setView(lng = -96, lat = 37.8, zoom = 4) %>%
-      addHeatmap(
-        data = haunted_places %>%
-          filter(!is.na(longitude), !is.na(latitude)),
-        lng = ~longitude,
-        lat = ~latitude,
-        blur = 10,      # how smooth/spread out the heat is
-        max = .05,     # intensity ceiling
-        radius = 10,    # size of each point's influence
-        intensity = 10,
-        scaleIntensity = TRUE
+      
+      #heat map
+      
+      leaflet(data = haunted_places) %>% 
+        addProviderTiles(providers$CartoDB.DarkMatter) %>% 
+        setView(lng = -96, lat = 37.8, zoom = 4) %>%
+        addHeatmap(
+          data = haunted_places %>%
+            filter(!is.na(longitude), !is.na(latitude)),
+          lng = ~longitude,
+          lat = ~latitude,
+          blur = 10,      # how smooth/spread out the heat is
+          max = .05,     # intensity ceiling
+          radius = 10,    # size of each point's influence
+          intensity = 10,
+          scaleIntensity = TRUE
         )
-  }
-})
+    }
+  })
   
   # Dropdown selection
   observeEvent(input$finder_state, {
@@ -311,7 +326,7 @@ function(input, output, session){
   
   # Division dropdown selection and bar click feature with corresponding text
   output$divisionBarChart2 <- renderPlot({
-
+    
     
     req(input$finder_division)
     
@@ -325,7 +340,7 @@ function(input, output, session){
         x = "Phenomena Type",
         y = "Number of Haunted Places"
       ) +
-      theme_minimal()
+      theme_haunted()
   })
   
   output$clickDetail <- renderText({
@@ -337,7 +352,7 @@ function(input, output, session){
     paste(type, ": ", n, " haunted places in ", input$finder_division)
   })
   
-
+  
   
   #chloropleth map
   output$chloropleth <- renderLeaflet({
@@ -361,7 +376,7 @@ function(input, output, session){
     
     leaflet(map_data) %>%
       setView(-96, 37.8, 4) %>%
-      addProviderTiles(providers$Esri.WorldGrayCanvas) %>%
+      addProviderTiles(providers$CartoDB.DarkMatter) %>%
       addPolygons(
         fillColor = ~pal(n_rows),
         weight = 2,
@@ -382,9 +397,9 @@ function(input, output, session){
           direction = "auto")) %>%
       addLegend(pal = pal, values = ~n_rows, opacity = 0.7, title = NULL,
                 position = "bottomright")
-  
+    
   })
   
- 
+  
 }
 
